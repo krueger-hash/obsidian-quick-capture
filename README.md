@@ -6,7 +6,7 @@ Press **Ctrl+Alt+N**, type, press **Ctrl+Enter**: the text is in your vault. No 
 
 ![The Capture Window](docs/images/capture-window.png)
 
-**[⬇ Download the latest version](https://github.com/krueger-hash/quick-capture/releases/latest)** (Windows 10/11, free, MIT license)
+**[⬇ Download the latest version](https://github.com/krueger-hash/obsidian-quick-capture/releases/latest)** (Windows 10/11, free, MIT license)
 
 ---
 
@@ -21,7 +21,7 @@ Opening Obsidian, finding the right note and scrolling to the bottom takes long 
 
 ## Getting started
 
-1. **Download** `Quick.Capture_x.y.z_x64-setup.exe` from the [latest release](https://github.com/krueger-hash/quick-capture/releases/latest) and run it. It installs for your user only; no admin rights needed.
+1. **Download** `Quick.Capture_x.y.z_x64-setup.exe` from the [latest release](https://github.com/krueger-hash/obsidian-quick-capture/releases/latest) and run it. It installs for your user only; no admin rights needed.
    > Windows may show **"Windows protected your PC"** because the installer isn't code-signed. Click **More info → Run anyway**. This only happens once.
 2. **Set it up.** On first launch a short setup asks for:
    - your vault (pre-filled with the one Obsidian has open)
@@ -123,7 +123,7 @@ Quick Capture checks for new versions when it starts and once a day. When one is
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/krueger-hash/quick-capture/issues). To build it yourself, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Bug reports and ideas are welcome in [Issues](https://github.com/krueger-hash/obsidian-quick-capture/issues). To build it yourself, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 

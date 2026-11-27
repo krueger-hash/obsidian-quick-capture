@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Quick Capture",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "io.github.kruegerhash.quickcapture",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -38,7 +38,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDAyNjc5NDcyNkQ1NEEwOTEKUldTUm9GUnRjcFJuQWdVK1dZbkNIcFpiQ0oyakZkTHRSUXNvTXBDbkVBZlRzM0ViS01iYzFvejkK",
       "endpoints": [
-        "https://github.com/krueger-hash/quick-capture/releases/latest/download/latest.json"
+        "https://github.com/krueger-hash/obsidian-quick-capture/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

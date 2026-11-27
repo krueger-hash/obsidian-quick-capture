@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Permissions for the Capture Window, Settings and Onboarding.","local":true,"windows":["capture","settings","onboarding"],"permissions":["core:default","core:window:allow-set-size","core:window:allow-start-dragging","core:window:allow-set-focus","dialog:allow-open"]}}

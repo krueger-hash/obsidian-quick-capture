@@ -1,0 +1,2 @@
+# Keep fixture bytes exact (LF vs CRLF, missing trailing newline are test cases).
+* -text

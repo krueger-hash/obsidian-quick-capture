@@ -13,6 +13,7 @@ pub mod template;
 pub mod write;
 
 mod frontmatter;
+mod paths;
 
 pub use error::CoreError;
 pub use resolve::{Destination, resolve};

@@ -46,6 +46,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::CoreError;
+use crate::paths::template_path;
 
 pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+N";
 pub const DEFAULT_NEW_NOTE_FILENAME: &str = "{{date:YYYY-MM-DD HHmm}}";
@@ -171,32 +172,148 @@ fn yes() -> bool {
 impl Settings {
     /// `%APPDATA%\Quick Capture\settings.toml`.
     pub fn default_path() -> PathBuf {
-        todo!()
+        let appdata = std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("USERPROFILE")
+                    .map(|home| PathBuf::from(home).join("AppData").join("Roaming"))
+            })
+            .unwrap_or_default();
+        appdata.join("Quick Capture").join("settings.toml")
     }
 
     /// Fresh settings as produced by Onboarding: one "Journal" Target (New-note mode, vault
     /// root, `DEFAULT_NEW_NOTE_FILENAME`, given optional Template) which is also the Default Target.
     pub fn new_with_journal(vault: PathBuf, journal_template: Option<String>) -> Self {
-        let _ = (vault, journal_template);
-        todo!()
+        Settings {
+            vault,
+            hotkey: default_hotkey(),
+            autostart: true,
+            always_on_top: true,
+            check_updates: true,
+            default_target: JOURNAL_TARGET_NAME.to_string(),
+            targets: vec![Target {
+                name: JOURNAL_TARGET_NAME.to_string(),
+                vault: None,
+                template: journal_template,
+                mode: TargetMode::NewNote {
+                    folder: String::new(),
+                    filename: DEFAULT_NEW_NOTE_FILENAME.to_string(),
+                },
+            }],
+        }
     }
 
     pub fn load(path: &Path) -> Result<Self, CoreError> {
-        let _ = path;
-        todo!()
+        let text = std::fs::read_to_string(path).map_err(|e| CoreError::io(path, e))?;
+        toml::from_str(&text).map_err(|e| CoreError::SettingsParse(e.to_string()))
     }
 
     /// Writes atomically (temp file + rename) and creates the parent folder if needed.
     pub fn save(&self, path: &Path) -> Result<(), CoreError> {
-        let _ = path;
-        todo!()
+        let text =
+            toml::to_string_pretty(self).map_err(|e| CoreError::SettingsParse(e.to_string()))?;
+        let parent = match path.parent() {
+            Some(p) if !p.as_os_str().is_empty() => p,
+            _ => Path::new("."),
+        };
+        std::fs::create_dir_all(parent).map_err(|e| CoreError::io(parent, e))?;
+
+        let mut tmp_name = path.file_name().unwrap_or_default().to_os_string();
+        tmp_name.push(".tmp");
+        let tmp = parent.join(tmp_name);
+        let result = std::fs::write(&tmp, text)
+            .map_err(|e| CoreError::io(&tmp, e))
+            // `rename` replaces an existing file (MoveFileEx with REPLACE_EXISTING on Windows).
+            .and_then(|()| std::fs::rename(&tmp, path).map_err(|e| CoreError::io(path, e)));
+        if result.is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+        result
     }
 
     /// Errors: no targets, empty/duplicate names, default_target not found, empty filename /
     /// path / create_at, Property Rule without conditions or with an empty property name.
     /// Warnings: default Vault or Vault override missing, Template file missing.
     pub fn validate(&self) -> Vec<ValidationIssue> {
-        todo!()
+        use crate::error::validation as msg;
+        use ValidationSeverity::{Error, Warning};
+
+        let mut issues = Vec::new();
+        let mut push = |severity, target: Option<&str>, field: &str, message: String| {
+            issues.push(ValidationIssue {
+                severity,
+                target: target.map(str::to_string),
+                field: field.to_string(),
+                message,
+            });
+        };
+
+        if self.targets.is_empty() {
+            push(Error, None, "targets", msg::no_targets());
+        } else if self.target(&self.default_target).is_none() {
+            let message = msg::unknown_default_target(&self.default_target);
+            push(Error, None, "default_target", message);
+        }
+        if !self.vault.is_dir() {
+            push(Warning, None, "vault", msg::vault_missing(&self.vault));
+        }
+
+        for (index, target) in self.targets.iter().enumerate() {
+            let name = Some(target.name.as_str());
+            if target.name.trim().is_empty() {
+                push(Error, name, "name", msg::empty_name());
+            } else if self.targets[..index].iter().any(|t| t.name == target.name) {
+                push(Error, name, "name", msg::duplicate_name(&target.name));
+            }
+
+            match &target.mode {
+                TargetMode::NewNote { filename, .. } => {
+                    if filename.trim().is_empty() {
+                        push(Error, name, "filename", msg::empty_filename());
+                    }
+                }
+                TargetMode::Append {
+                    match_rule: MatchRule::Path { path },
+                    ..
+                } => {
+                    if path.trim().is_empty() {
+                        push(Error, name, "match.path", msg::empty_match_path());
+                    }
+                }
+                TargetMode::Append {
+                    match_rule:
+                        MatchRule::Property {
+                            conditions,
+                            create_at,
+                            ..
+                        },
+                    ..
+                } => {
+                    if conditions.is_empty() {
+                        push(Error, name, "match.conditions", msg::no_conditions());
+                    } else if conditions.iter().any(|c| c.property.trim().is_empty()) {
+                        push(Error, name, "match.conditions", msg::empty_property_name());
+                    }
+                    if create_at.trim().is_empty() {
+                        push(Error, name, "match.create_at", msg::empty_create_at());
+                    }
+                }
+            }
+
+            if let Some(vault) = &target.vault
+                && !vault.is_dir()
+            {
+                push(Warning, name, "vault", msg::vault_missing(vault));
+            }
+            let vault = self.vault_for(target);
+            if let Some(template) = template_path(vault, target.template.as_deref())
+                && !template.is_file()
+            {
+                push(Warning, name, "template", msg::template_missing(&template));
+            }
+        }
+        issues
     }
 
     pub fn target(&self, name: &str) -> Option<&Target> {
@@ -204,8 +321,11 @@ impl Settings {
     }
 
     /// The Default Target, falling back to the first Target if `default_target` is dangling.
+    ///
+    /// Panics if there are no Targets at all (`validate` reports that as an error).
     pub fn default_target(&self) -> &Target {
-        todo!()
+        self.target(&self.default_target)
+            .unwrap_or_else(|| &self.targets[0])
     }
 
     /// The Vault a Target writes to (its override, else the default Vault).
@@ -215,8 +335,20 @@ impl Settings {
 
     /// Removes a Target. Refuses to remove the last one (`CoreError::LastTarget`). If the
     /// Default Target is removed, the first remaining Target becomes the Default Target.
+    /// An unknown name gives `CoreError::UnknownTarget`.
     pub fn remove_target(&mut self, name: &str) -> Result<(), CoreError> {
-        let _ = name;
-        todo!()
+        let index = self
+            .targets
+            .iter()
+            .position(|t| t.name == name)
+            .ok_or_else(|| CoreError::UnknownTarget(name.to_string()))?;
+        if self.targets.len() == 1 {
+            return Err(CoreError::LastTarget);
+        }
+        self.targets.remove(index);
+        if self.default_target == name {
+            self.default_target = self.targets[0].name.clone();
+        }
+        Ok(())
     }
 }

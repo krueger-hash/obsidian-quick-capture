@@ -40,3 +40,52 @@ impl CoreError {
         }
     }
 }
+
+/// User-facing texts of [`crate::ValidationIssue`]s.
+pub(crate) mod validation {
+    use std::path::Path;
+
+    pub fn no_targets() -> String {
+        "Add at least one target.".to_string()
+    }
+
+    pub fn empty_name() -> String {
+        "Give this target a name.".to_string()
+    }
+
+    pub fn duplicate_name(name: &str) -> String {
+        format!("There is more than one target named \"{name}\".")
+    }
+
+    pub fn unknown_default_target(name: &str) -> String {
+        format!("The default target \"{name}\" doesn't exist.")
+    }
+
+    pub fn empty_filename() -> String {
+        "Enter a file name pattern, e.g. {{date:YYYY-MM-DD HHmm}}.".to_string()
+    }
+
+    pub fn empty_match_path() -> String {
+        "Enter the note path, e.g. Daily/{{date}}.md.".to_string()
+    }
+
+    pub fn empty_create_at() -> String {
+        "Enter where a new note is created when nothing matches.".to_string()
+    }
+
+    pub fn no_conditions() -> String {
+        "Add at least one property condition.".to_string()
+    }
+
+    pub fn empty_property_name() -> String {
+        "Every condition needs a property name.".to_string()
+    }
+
+    pub fn vault_missing(path: &Path) -> String {
+        format!("Vault folder not found: {}", path.display())
+    }
+
+    pub fn template_missing(path: &Path) -> String {
+        format!("Template not found: {}", path.display())
+    }
+}

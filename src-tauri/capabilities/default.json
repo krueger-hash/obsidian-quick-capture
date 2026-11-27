@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the Capture Window, Settings and Onboarding.",
+  "windows": ["capture", "settings", "onboarding"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-size",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-focus",
+    "dialog:allow-open"
+  ]
+}

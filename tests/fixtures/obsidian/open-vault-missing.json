@@ -1,0 +1,6 @@
+{
+  "vaults": {
+    "a1b2c3d4e5f60718": { "path": "{ROOT}/Older Vault", "ts": 1700000000000 },
+    "0f1e2d3c4b5a6978": { "path": "{ROOT}/Deleted Vault", "ts": 1764000000000, "open": true }
+  }
+}

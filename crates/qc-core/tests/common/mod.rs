@@ -41,11 +41,13 @@ impl TestVault {
 
     /// Sets the modified time of a note to `secs` after the Unix epoch.
     pub fn set_mtime(&self, relative: &str, secs: i64) {
-        filetime::set_file_mtime(
-            self.path(relative),
-            filetime::FileTime::from_unix_time(secs, 0),
-        )
-        .unwrap();
+        let modified = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs as u64);
+        std::fs::File::options()
+            .write(true)
+            .open(self.path(relative))
+            .unwrap()
+            .set_times(std::fs::FileTimes::new().set_modified(modified))
+            .unwrap();
     }
 }
 

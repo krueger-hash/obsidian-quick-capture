@@ -16,5 +16,4 @@ toml = "0.8"
 yaml-rust2 = { version = "0.13", default-features = false }
 
 [dev-dependencies]
-filetime = "0.2"
 tempfile = "3"
